@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Run ShellCheck
+        if: runner.os == 'Linux'
         run: shellcheck statusline.sh install.sh test.sh
 
       - name: Run test suite
