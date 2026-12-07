@@ -61,17 +61,18 @@ out=$(printf '%s' '{
   "context_window": { "used_percentage": 76.2 },
   "vcs": { "type": "git", "branch": "main", "dirty": true },
   "quota": {
-    "gemini-5h": { "remaining_fraction": 0.72, "reset_time": "2026-12-07T11:00:00Z" },
+    "gemini-5h": { "remaining_fraction": 0.72, "reset_time": "2026-12-07T19:00:00Z" },
     "gemini-weekly": { "remaining_fraction": 0.21, "reset_time": "2026-12-10T02:00:00Z" },
-    "3p-5h": { "remaining_fraction": 0.99, "reset_time": "2026-12-07T12:00:00Z" }
+    "3p-5h": { "remaining_fraction": 0.99, "reset_time": "2026-12-07T20:00:00Z" }
   }
 }' | LC_ALL=C TZ=UTC "$SCRIPT")
 plain=$(printf "%s" "$out" | strip_ansi)
 
 assert_contains "gemini-header" "$plain" "Gemini 4 Neon │ ✍️ 76% │ my-app (main*) │ ● xhigh"
 assert_not_contains "gemini-no-dup-effort" "$plain" "(XHigh)"
-assert_contains "gemini-5h" "$plain" "current  ●●●○○○○○○○  28%  ⟳"
-assert_contains "gemini-weekly" "$plain" "weekly   ●●●●●●●●○○  79%  ⟳ dec 10, 2:00am"
+assert_contains "gemini-5h" "$plain" "current  ●●●○○○○○○○  28%  ⟳ 19:00"
+assert_contains "gemini-weekly" "$plain" "weekly   ●●●●●●●●○○  79%  ⟳ dec 10, 02:00"
+assert_not_contains "no-ampm" "$plain" "pm"
 
 # ── 2. Argon model — routes to Argon weekly bucket, handles spaces in cwd ──
 out=$(printf '%s' '{
@@ -81,14 +82,14 @@ out=$(printf '%s' '{
   "vcs": { "type": "git", "branch": "feat/ui", "dirty": false },
   "quota": {
     "gemini-5h": { "remaining_fraction": 0.98, "reset_in_seconds": 17000 },
-    "gemini-argon-wtu-weekly": { "remaining_fraction": 0.9378, "reset_time": "2026-12-14T07:50:32Z" }
+    "gemini-argon-wtu-weekly": { "remaining_fraction": 0.9378, "reset_time": "2026-12-14T15:50:32Z" }
   }
 }' | TZ=UTC "$SCRIPT")
 plain=$(printf "%s" "$out" | strip_ansi)
 
 assert_contains "argon-header" "$plain" "Gemini 4 Argon │ ✍️ 14% │ My Cool Project (feat/ui) │ ◑ medium"
 assert_not_contains "argon-no-5h" "$plain" "current"
-assert_contains "argon-weekly" "$plain" "weekly   ●○○○○○○○○○   6%  ⟳ dec 14, 7:50am"
+assert_contains "argon-weekly" "$plain" "weekly   ●○○○○○○○○○   6%  ⟳ dec 14, 15:50"
 
 # ── 3. Third-party model (Claude) — routes to 3p buckets, extracts effort from name ──
 out=$(printf '%s' '{

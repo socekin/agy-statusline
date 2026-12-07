@@ -131,14 +131,13 @@ format_epoch_time() {
     local result=""
     case "$style" in
         time)
-            result=$(LC_ALL=C date -j -r "$epoch" +"%l:%M%p" 2>/dev/null)
-            [ -z "$result" ] && result=$(LC_ALL=C date -d "@$epoch" +"%l:%M%P" 2>/dev/null)
-            result=$(printf "%s" "$result" | sed 's/^ *//; s/\.//g' | tr '[:upper:]' '[:lower:]')
+            result=$(LC_ALL=C date -j -r "$epoch" +"%H:%M" 2>/dev/null)
+            [ -z "$result" ] && result=$(LC_ALL=C date -d "@$epoch" +"%H:%M" 2>/dev/null)
             ;;
         datetime)
-            result=$(LC_ALL=C date -j -r "$epoch" +"%b %-d, %l:%M%p" 2>/dev/null)
-            [ -z "$result" ] && result=$(LC_ALL=C date -d "@$epoch" +"%b %-d, %l:%M%P" 2>/dev/null)
-            result=$(printf "%s" "$result" | sed 's/  */ /g; s/^ *//; s/\.//g' | tr '[:upper:]' '[:lower:]')
+            result=$(LC_ALL=C date -j -r "$epoch" +"%b %-d, %H:%M" 2>/dev/null)
+            [ -z "$result" ] && result=$(LC_ALL=C date -d "@$epoch" +"%b %-d, %H:%M" 2>/dev/null)
+            result=$(printf "%s" "$result" | sed 's/  */ /g; s/^ *//' | tr '[:upper:]' '[:lower:]')
             ;;
     esac
     printf "%s" "$result"
